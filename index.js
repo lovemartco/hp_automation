@@ -19,6 +19,7 @@ import axios from 'axios';
 import { create } from 'xmlbuilder2';
 import dotenv from 'dotenv';
 import pg from 'pg';
+import { shipCodeFor } from './shipCode.js';
 
 dotenv.config();
 
@@ -302,34 +303,8 @@ async function verifyShopifyHmac(req, rawBody) {
 }
 
 // -------------------------------------------------------
-// Shipping mapping
+// Shipping mapping lives in shipCode.js (shipCodeFor)
 // -------------------------------------------------------
-
-function shipCodeFor(order) {
-  const title =
-    (
-      order.shipping_lines?.[0]?.title ||
-      ''
-    )
-      .toLowerCase()
-      .trim();
-
-  const map = {
-    'standard': 'P009',
-    'usps priority': 'P002',
-    'priority mail': 'P002',
-    'fedex ground': 'F006',
-    'ground': 'F006',
-    'pickup': 'PICKUP',
-    'local pickup': 'PICKUP'
-  };
-
-  return (
-    map[title] ||
-    process.env.HP_DEFAULT_SHIP ||
-    'RTSHOP'
-  );
-}
 
 // -------------------------------------------------------
 // Honey's Place reference
