@@ -75,20 +75,21 @@ manually submit XML payloads or manually create fulfillments in Shopify.
 
 ## Customising shipping methods
 
-In `index.js`, the function `shipCodeFor(order)` maps Shopify shipping titles
-to Honey's Place codes.  You can extend this function to recognise your own
-shipping titles.  For example:
+`shipCodeFor(order)` in `shipCode.js` maps the first Shopify shipping title
+to a Honey's Place ship-by code.  Matching is case-insensitive.
 
-```js
-const map = {
-  'express 2‑day': 'P002',
-  'overnight': 'F002',
-  'free shipping': 'RTSHOP'
-};
-```
+- If the title contains "expedited" or "priority", the code is `P002`
+  (USPS Priority Mail).  That covers "Expedited Priority Mail", "Priority Mail",
+  and "USPS Priority".
+- "Free Standard", "Standard", and a generic "ground" title map to `P009`
+  (USPS Ground Advantage).
+- Exact titles "FedEx Ground" and "fedex ground" still map to `F006`.
+- Exact titles "pickup" and "local pickup" still map to `PICKUP`.
 
-If none of the map keys match the order's shipping title the default value
-`HP_DEFAULT_SHIP` is used.
+If none of those rules match, the default value `HP_DEFAULT_SHIP` is used,
+or `RTSHOP` if that is not set.
+
+Run the mapping tests with `npm test`.
 
 ## Persisting order references
 
